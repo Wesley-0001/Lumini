@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Lumini – Gestão de Carreira e Polivalência</title>
+  <link rel="icon" type="image/png" href="images/logo-black.png" />
+  <link rel="apple-touch-icon" href="images/logo-black.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     TELA DE LOADING FIREBASE
+═══════════════════════════════════════════ -->
+<div id="firebase-loading" class="firebase-loading-screen">
+  <div class="firebase-loading-box">
+    <img src="images/logo-white.png" alt="Lumini" style="height:48px;margin-bottom:24px;opacity:0.9" />
+    <div class="firebase-spinner"></div>
+    <p class="firebase-loading-text">Conectando ao banco de dados...</p>
+    <p class="firebase-loading-sub">Aguarde um momento ☁️</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TELA DE LOGIN
+═══════════════════════════════════════════ -->
+<div id="page-login" class="page active" style="display:none">
+  <div class="login-bg">
+
+    <!-- ── Estampas flutuantes — 3 na esquerda, 3 na direita ── -->
+    <div class="stamps-container" id="stamps-container">
+
+      <!-- LADO ESQUERDO: topo, meio, baixo -->
+      <div class="stamp-float stamp-tl" data-ref="AD0901" style="--size:145px;--dur:7s;--delay:0s;--rot:-14deg">
+        <img src="images/stamp-ad0901.jpg" alt="Estampa AD0901" />
+        <div class="stamp-ref">AD0901</div>
+      </div>
+
+      <div class="stamp-float stamp-ml" data-ref="AD2279" style="--size:140px;--dur:8s;--delay:-3s;--rot:8deg">
+        <img src="images/stamp-ad2279.jpg" alt="Estampa AD2279" />
+        <div class="stamp-ref">AD2279</div>
+      </div>
+
+      <div class="stamp-float stamp-bl" data-ref="TEX0469" style="--size:138px;--dur:10s;--delay:-1s;--rot:-10deg">
+        <img src="images/stamp-tex0469.jpg" alt="Estampa TEX0469" />
+        <div class="stamp-ref">TEX0469</div>
+      </div>
+
+      <!-- LADO DIREITO: topo, meio, baixo -->
+      <div class="stamp-float stamp-tr" data-ref="AD1341" style="--size:148px;--dur:9s;--delay:-2s;--rot:11deg">
+        <img src="images/stamp-ad1341.jpg" alt="Estampa AD1341" />
+        <div class="stamp-ref">AD1341</div>
+      </div>
+
+      <div class="stamp-float stamp-mr" data-ref="TEX1566" style="--size:135px;--dur:11s;--delay:-5s;--rot:6deg">
+        <img src="images/stamp-tex1566.jpg" alt="Estampa TEX1566" />
+        <div class="stamp-ref">TEX1566</div>
+      </div>
+
+      <div class="stamp-float stamp-br" data-ref="NT8479" style="--size:142px;--dur:8.5s;--delay:-4s;--rot:-8deg">
+        <img src="images/stamp-nt8479.jpg" alt="Estampa NT8479" />
+        <div class="stamp-ref">NT8479</div>
+      </div>
+
+    </div>
+
+    <!-- Modal de referência ao clicar -->
+    <div class="stamp-modal-overlay hidden" id="stamp-modal-overlay" onclick="closeStampModal()">
+      <div class="stamp-modal" id="stamp-modal" onclick="event.stopPropagation()">
+        <button class="stamp-modal-close" onclick="closeStampModal()"><i class="fas fa-times"></i></button>
+        <div class="stamp-modal-img-wrap">
+          <img id="stamp-modal-img" src="" alt="" />
+        </div>
+        <div class="stamp-modal-info">
+          <div class="stamp-modal-label">Referência</div>
+          <div class="stamp-modal-ref" id="stamp-modal-ref"></div>
+          <div class="stamp-modal-tag">🏆 Estampas mais vendidas na História</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-icon">
+          <img src="images/logo-white.png" alt="Lumini Logo" />
+        </div>
+        <h1>Lumini</h1>
+        <p>Gestão de Carreira &amp; Polivalência</p>
+      </div>
+
+      <form class="login-form" onsubmit="doLogin(); return false;">
+        <div class="form-group">
+          <label><i class="fas fa-envelope"></i> E-mail</label>
+          <input type="text" id="login-email" placeholder="Seu e-mail de acesso" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Senha</label>
+          <div class="input-icon-right">
+            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+            <i class="fas fa-eye toggle-pass" onclick="togglePass()"></i>
+          </div>
+        </div>
+        <div id="login-error" class="login-error hidden">E-mail ou senha incorretos.</div>
+        <button type="submit" class="btn-primary btn-full">
+          <i class="fas fa-sign-in-alt"></i> Entrar
+        </button>
+      </form>
+
+      <div class="login-demo">
+        <p><i class="fas fa-info-circle"></i> Em caso de dúvidas sobre seu acesso, contate o administrador.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     APP PRINCIPAL (após login)
+═══════════════════════════════════════════ -->
+<div id="app" class="hidden">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="topbar-brand">
+      <img src="images/logo-white.png" alt="Lumini" class="topbar-logo" />
+      <span>Lumini</span>
+    </div>
+    <div class="topbar-right">
+      <div class="notif-badge" id="notif-badge" onclick="navigateTo('supervisor-home')">
+        <i class="fas fa-bell"></i>
+        <span class="badge-count" id="badge-count">0</span>
+      </div>
+      <div class="user-avatar" onclick="toggleUserMenu()">
+        <span id="user-initials">AD</span>
+      </div>
+      <div class="user-menu hidden" id="user-menu">
+        <div class="user-menu-name" id="user-menu-name">Administrador</div>
+        <div class="user-menu-role" id="user-menu-role">RH / Admin</div>
+        <hr/>
+        <a href="#" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Sair</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-overlay" onclick="closeSidebar()"></div>
+    <div class="sidebar-header">
+      <img src="images/logo-black.png" alt="Lumini" class="sidebar-logo" />
+      <span class="sidebar-brand-name">Lumini</span>
+    </div>
+    <nav class="sidebar-nav">
+      <!-- ADMIN MENU -->
+      <div id="menu-admin" class="menu-group hidden">
+        <div class="menu-label">ADMINISTRADOR</div>
+        <a class="nav-item" data-page="admin-dashboard" onclick="navigateTo('admin-dashboard')">
+          <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
+        <a class="nav-item" data-page="admin-employees" onclick="navigateTo('admin-employees')">
+          <i class="fas fa-users"></i> Funcionários
+        </a>
+        <a class="nav-item" data-page="admin-careers" onclick="navigateTo('admin-careers')">
+          <i class="fas fa-sitemap"></i> Trilha de Carreira
+        </a>
+        <a class="nav-item" data-page="admin-supervisors" onclick="navigateTo('admin-supervisors')">
+          <i class="fas fa-user-tie"></i> Por Supervisor
+        </a>
+        <a class="nav-item" data-page="admin-evaluations" onclick="navigateTo('admin-evaluations')">
+          <i class="fas fa-clipboard-list"></i> Avaliações
+        </a>
+        <a class="nav-item" data-page="admin-matrix" onclick="navigateTo('admin-matrix')">
+          <i class="fas fa-th"></i> Matriz de Polivalência
+        </a>
+        <a class="nav-item" data-page="admin-reports" onclick="navigateTo('admin-reports')">
+          <i class="fas fa-chart-bar"></i> Relatórios
+        </a>
+      </div>
+
+      <!-- SUPERVISOR MENU -->
+      <div id="menu-supervisor" class="menu-group hidden">
+        <div class="menu-label">SUPERVISOR</div>
+        <a class="nav-item" data-page="supervisor-home" onclick="navigateTo('supervisor-home')">
+          <i class="fas fa-home"></i> Início
+        </a>
+        <a class="nav-item" data-page="supervisor-employees" onclick="navigateTo('supervisor-employees')">
+          <i class="fas fa-users"></i> Minha Equipe
+        </a>
+        <a class="nav-item" data-page="supervisor-promo-history" onclick="navigateTo('supervisor-promo-history')">
+          <i class="fas fa-rocket"></i> Histórico de Promoções
+        </a>
+        <a class="nav-item" data-page="supervisor-excecoes" onclick="navigateTo('supervisor-excecoes')">
+          <i class="fas fa-paper-plane"></i> Solicitações de Exceção
+          <span class="menu-badge" id="badge-excecoes-sup"></span>
+        </a>
+        <a class="nav-item" data-page="admin-matrix" onclick="navigateTo('admin-matrix')">
+          <i class="fas fa-th"></i> Matriz de Polivalência
+        </a>
+      </div>
+
+      <!-- GERENTE MENU (Samuel) -->
+      <div id="menu-manager" class="menu-group hidden">
+        <div class="menu-label">GERENTE</div>
+        <a class="nav-item" data-page="supervisor-home" onclick="navigateTo('supervisor-home')">
+          <i class="fas fa-home"></i> Início
+        </a>
+        <a class="nav-item" data-page="supervisor-employees" onclick="navigateTo('supervisor-employees')">
+          <i class="fas fa-users"></i> Minha Equipe
+        </a>
+        <a class="nav-item" data-page="manager-excecoes" onclick="navigateTo('manager-excecoes')">
+          <i class="fas fa-shield-alt"></i> Aprovar Exceções
+          <span class="menu-badge" id="badge-excecoes-mgr"></span>
+        </a>
+        <a class="nav-item" data-page="manager-promo-approvals" onclick="navigateTo('manager-promo-approvals')">
+          <i class="fas fa-user-check"></i> Aprovar Promoções
+          <span class="menu-badge" id="badge-promo-samuel"></span>
+        </a>
+        <a class="nav-item" data-page="admin-supervisors" onclick="navigateTo('admin-supervisors')">
+          <i class="fas fa-chart-bar"></i> Visão por Supervisor
+        </a>
+        <a class="nav-item" data-page="admin-matrix" onclick="navigateTo('admin-matrix')">
+          <i class="fas fa-th"></i> Matriz de Polivalência
+        </a>
+      </div>
+
+      <!-- BOSS MENU (Carlos) -->
+      <div id="menu-boss" class="menu-group hidden">
+        <div class="menu-label">DIRETOR GERAL</div>
+        <a class="nav-item" data-page="boss-dashboard" onclick="navigateTo('boss-dashboard')">
+          <i class="fas fa-crown"></i> Painel Geral
+        </a>
+        <a class="nav-item" data-page="boss-promo-approvals" onclick="navigateTo('boss-promo-approvals')">
+          <i class="fas fa-trophy"></i> Aprovação Final
+          <span class="menu-badge" id="badge-promo-carlos"></span>
+        </a>
+        <a class="nav-item" data-page="admin-supervisors" onclick="navigateTo('admin-supervisors')">
+          <i class="fas fa-chart-bar"></i> Visão por Equipe
+        </a>
+        <a class="nav-item" data-page="admin-matrix" onclick="navigateTo('admin-matrix')">
+          <i class="fas fa-th"></i> Matriz de Polivalência
+        </a>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="notif-config-btn" id="notif-config-btn" onclick="openNotifConfig()" title="Configurar notificações">
+          <i class="fas fa-bell"></i> <span id="notif-config-label">Ativar Notificações</span>
+        </button>
+        <a href="#" onclick="doLogout()" class="nav-item logout-item">
+          <i class="fas fa-sign-out-alt"></i> Sair
+        </a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="main-content">
+
+    <!-- ══════════════════════════════════
+         ADMIN: DASHBOARD
+    ══════════════════════════════════ -->
+    <div id="page-admin-dashboard" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+        <span class="page-sub">Visão geral do sistema de carreira</span>
+      </div>
+
+      <div class="cards-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon"><i class="fas fa-users"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-total">0</span>
+            <span class="stat-label">Total de Funcionários</span>
+          </div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon"><i class="fas fa-clock"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-apt">0</span>
+            <span class="stat-label">Aptos para Avaliação</span>
+          </div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-pending">0</span>
+            <span class="stat-label">Avaliações Pendentes</span>
+          </div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-promoted">0</span>
+            <span class="stat-label">Promoções Aprovadas</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── LINHA 1: Gráfico por Cargo + Gráfico por Equipe (lado a lado) ── -->
+      <div class="dashboard-row dashboard-row-charts">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <h3><i class="fas fa-id-badge"></i> <span id="chart-role-title">Funcionários por Cargo</span></h3>
+              <span class="chart-sub">Clique em uma equipe para filtrar <span id="chart-role-filter-tag"></span></span>
+            </div>
+          </div>
+          <div style="height:280px; position:relative;">
+            <canvas id="chart-by-role"></canvas>
+          </div>
+        </div>
+        <div class="chart-card chart-card-team">
+          <div class="chart-card-header">
+            <div>
+              <h3><i class="fas fa-layer-group"></i> Por Equipe</h3>
+              <span class="chart-sub">Funcionários por supervisor</span>
+            </div>
+          </div>
+          <div class="team-chart-wrap">
+            <div style="height:180px; position:relative;">
+              <canvas id="chart-by-team"></canvas>
+            </div>
+            <div id="chart-team-legend" class="chart-team-legend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── LINHA 2: Status + Elegíveis ── -->
+      <div class="dashboard-row">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <h3><i class="fas fa-chart-bar"></i> Funcionários por Status</h3>
+              <span class="chart-sub">Situação atual no plano de carreira</span>
+            </div>
+          </div>
+          <div style="height:200px; position:relative;">
+            <canvas id="chart-status"></canvas>
+          </div>
+        </div>
+        <div class="recent-card">
+          <h3><i class="fas fa-bell"></i> Aguardando Avaliação</h3>
+          <div id="recent-eligible-list" class="recent-list"></div>
+        </div>
+      </div>
+
+      <!-- ── SEÇÃO: HISTÓRICO DE PROMOÇÕES ── -->
+      <div class="promo-history-section">
+
+        <!-- KPIs de promoção -->
+        <div class="promo-history-header">
+          <div class="promo-history-title">
+            <i class="fas fa-rocket"></i>
+            <div>
+              <h3>Histórico de Promoções</h3>
+              <span>Jornada dos funcionários a partir do cargo de Ajudante de Produção</span>
+            </div>
+          </div>
+          <div class="promo-kpis" id="promo-kpis"></div>
+        </div>
+
+        <!-- Gráfico de barras horizontais: destino das promoções -->
+        <div class="promo-charts-row">
+          <div class="promo-chart-box">
+            <h4><i class="fas fa-chart-bar"></i> Para onde foram os Ajudantes?</h4>
+            <p class="promo-chart-sub">Cargos de destino dos promovidos</p>
+            <div id="promo-dest-chart" class="promo-dest-chart"></div>
+          </div>
+
+          <div class="promo-chart-box">
+            <h4><i class="fas fa-history"></i> Linha do Tempo das Promoções</h4>
+            <p class="promo-chart-sub">Últimas promoções registradas</p>
+            <div id="promo-timeline" class="promo-timeline-list"></div>
+          </div>
+        </div>
+
+        <!-- Tabela detalhada -->
+        <div class="promo-table-box">
+          <div class="promo-table-header">
+            <h4><i class="fas fa-list-alt"></i> Detalhamento — Todos os Promovidos</h4>
+            <span id="promo-table-count" class="promo-count-badge">0 registros</span>
+          </div>
+          <div id="promo-detail-table"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         ADMIN: FUNCIONÁRIOS
+    ══════════════════════════════════ -->
+    <div id="page-admin-employees" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-users"></i> Gestão de Funcionários</h2>
+        <button class="btn-primary" onclick="openAddEmployee()">
+          <i class="fas fa-plus"></i> Novo Funcionário
+        </button>
+      </div>
+
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="search-employees" placeholder="Buscar funcionário..." oninput="renderEmployeesTable()" />
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table" id="employees-table">
+          <thead>
+            <tr>
+              <th>Funcionário</th>
+              <th>Cargo Atual → Desejado</th>
+              <th>Tempo de Casa</th>
+              <th>Progresso</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="employees-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         ADMIN: TRILHA DE CARREIRA
+    ══════════════════════════════════ -->
+    <div id="page-admin-careers" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-sitemap"></i> Trilha de Carreira</h2>
+        <button class="btn-primary" onclick="openAddCareer()">
+          <i class="fas fa-plus"></i> Novo Cargo
+        </button>
+      </div>
+
+      <div class="career-trail-visual">
+        <div id="career-trail-flow"></div>
+      </div>
+
+      <div class="table-wrapper mt-20">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Cargo</th>
+              <th>Tempo Mínimo (meses)</th>
+              <th>Competências</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="careers-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         ADMIN: POR SUPERVISOR
+    ══════════════════════════════════ -->
+    <div id="page-admin-supervisors" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-user-tie"></i> Acompanhamento por Supervisor</h2>
+        <span class="page-sub">Eficiência de cada equipe — visão hierárquica completa</span>
+      </div>
+
+      <!-- KPIs Globais -->
+      <div id="sup-overview-kpis" class="sup-ov-kpis-grid"></div>
+
+      <!-- Barra de filtro / ordenação -->
+      <div class="sup-ov-toolbar">
+        <div class="sup-ov-search-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" id="sup-ov-search" placeholder="Buscar supervisor ou funcionário..." oninput="filterSupOverview()" />
+        </div>
+        <select id="sup-ov-sort" onchange="filterSupOverview()" class="sup-ov-select">
+          <option value="name">Ordenar: Nome</option>
+          <option value="team">Ordenar: Tamanho da Equipe</option>
+          <option value="pending">Ordenar: Pendências</option>
+          <option value="efficiency">Ordenar: Eficiência</option>
+        </select>
+      </div>
+
+      <!-- Cards dos supervisores -->
+      <div id="supervisors-overview-list"></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         ADMIN: AVALIAÇÕES
+    ══════════════════════════════════ -->
+    <div id="page-admin-evaluations" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-clipboard-list"></i> Histórico de Avaliações</h2>
+        <button class="btn-outline" onclick="printEvaluations()">
+          <i class="fas fa-print"></i> Imprimir
+        </button>
+      </div>
+      <div id="evaluations-list" class="evaluations-container"></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         ADMIN: MATRIZ DE POLIVALÊNCIA
+    ══════════════════════════════════ -->
+    <div id="page-admin-matrix" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-th"></i> Matriz de Polivalência</h2>
+        <div class="matrix-filters">
+          <select id="matrix-sector-filter" onchange="renderMatrix()">
+            <option value="">Todos os Setores</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="matrix-legend">
+        <span class="leg-item"><span class="leg-dot red"></span> Não Treinado</span>
+        <span class="leg-item"><span class="leg-dot yellow"></span> Em Treinamento</span>
+        <span class="leg-item"><span class="leg-dot green"></span> Competente</span>
+        <span class="leg-item"><span class="leg-dot star"></span> Referência</span>
+      </div>
+
+      <div class="matrix-wrapper">
+        <div id="matrix-container"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         ADMIN: RELATÓRIOS
+    ══════════════════════════════════ -->
+    <div id="page-admin-reports" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-chart-bar"></i> Relatórios</h2>
+        <button class="btn-outline" onclick="window.print()">
+          <i class="fas fa-print"></i> Imprimir Relatório
+        </button>
+      </div>
+
+      <div class="reports-grid">
+        <div class="chart-card">
+          <h3><i class="fas fa-chart-pie"></i> Distribuição por Status</h3>
+          <div style="height:240px; position:relative;">
+            <canvas id="chart-pie-status"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3><i class="fas fa-chart-bar"></i> Avaliações por Resultado</h3>
+          <div style="height:240px; position:relative;">
+            <canvas id="chart-eval-result"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="report-table-card">
+        <h3><i class="fas fa-list"></i> Resumo por Funcionário</h3>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Funcionário</th>
+                <th>Cargo Atual</th>
+                <th>Cargo Desejado</th>
+                <th>Tempo de Casa</th>
+                <th>Última Avaliação</th>
+                <th>Resultado</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="report-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         SUPERVISOR: HOME
+    ══════════════════════════════════ -->
+    <div id="page-supervisor-home" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-home"></i> Meu Painel</h2>
+        <span class="page-sub" id="supervisor-greeting">Olá, Supervisor!</span>
+      </div>
+
+      <div id="supervisor-alert" class="alert-banner hidden">
+        <i class="fas fa-bell"></i>
+        <span id="supervisor-alert-text"></span>
+      </div>
+
+      <div class="cards-grid-2">
+        <div class="stat-card blue">
+          <div class="stat-icon"><i class="fas fa-users"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="sup-stat-total">0</span>
+            <span class="stat-label">Minha Equipe</span>
+          </div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon"><i class="fas fa-clipboard-check"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="sup-stat-pending">0</span>
+            <span class="stat-label">Aguardam Avaliação</span>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-title"><i class="fas fa-user-clock"></i> Funcionários Aptos para Avaliação</h3>
+      <div id="sup-eligible-list" class="employee-cards-list"></div>
+
+      <h3 class="section-title mt-20"><i class="fas fa-users"></i> Toda a Equipe</h3>
+      <div id="sup-all-list" class="employee-cards-list"></div>
+
+      <!-- Atalho rápido para o histórico -->
+      <div class="promo-shortcut-banner" onclick="navigateTo('supervisor-promo-history')" style="margin-top:20px">
+        <i class="fas fa-rocket"></i>
+        <div>
+          <strong>Histórico de Promoções da Equipe</strong>
+          <span>Veja a jornada completa dos seus funcionários</span>
+        </div>
+        <i class="fas fa-chevron-right"></i>
+      </div>
+
+      <!-- Banner de exceções (dinâmico — preenchido pelo JS) -->
+      <div id="sup-excecao-banner" class="promo-shortcut-banner hidden" style="margin-top:12px"></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         SUPERVISOR: MINHA EQUIPE
+    ══════════════════════════════════ -->
+    <div id="page-supervisor-employees" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-users"></i> Minha Equipe</h2>
+      </div>
+      <div id="sup-team-list" class="employee-cards-list"></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         SUPERVISOR: HISTÓRICO DE PROMOÇÕES
+    ══════════════════════════════════ -->
+    <div id="page-supervisor-promo-history" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-rocket"></i> Histórico de Promoções</h2>
+        <span class="page-sub">Jornada da sua equipe a partir de Ajudante de Produção</span>
+      </div>
+
+      <!-- KPIs -->
+      <div class="promo-history-header" style="margin-bottom:0;">
+        <div class="promo-history-title">
+          <i class="fas fa-chart-line" style="font-size:22px"></i>
+          <div>
+            <h3>Visão Geral da Equipe</h3>
+            <span>Acompanhe a evolução de cada membro</span>
+          </div>
+        </div>
+        <div class="promo-kpis" id="page-promo-kpis"></div>
+      </div>
+
+      <!-- Gráfico + Linha do tempo -->
+      <div class="promo-charts-row" style="margin-top:20px;">
+        <div class="promo-chart-box">
+          <h4><i class="fas fa-chart-bar"></i> Para onde foram os Ajudantes?</h4>
+          <p class="promo-chart-sub">Cargos de destino dos promovidos</p>
+          <div id="page-promo-dest-chart" class="promo-dest-chart"></div>
+        </div>
+        <div class="promo-chart-box">
+          <h4><i class="fas fa-history"></i> Linha do Tempo</h4>
+          <p class="promo-chart-sub">Últimas promoções da sua equipe</p>
+          <div id="page-promo-timeline" class="promo-timeline-list"></div>
+        </div>
+      </div>
+
+      <!-- Tabela detalhada -->
+      <div class="promo-table-box" style="margin-top:20px;">
+        <div class="promo-table-header">
+          <h4><i class="fas fa-list-alt"></i> Detalhamento — Todos os Promovidos</h4>
+          <span id="page-promo-table-count" class="promo-count-badge">0 registros</span>
+        </div>
+        <div id="page-promo-detail-table"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         SUPERVISOR: SOLICITAÇÕES DE EXCEÇÃO
+    ══════════════════════════════════ -->
+    <div id="page-supervisor-excecoes" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-paper-plane"></i> Solicitações de Exceção</h2>
+        <span class="page-sub">Pedidos enviados ao gerente para avaliação antecipada</span>
+      </div>
+      <div id="sup-excecoes-list"></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         GERENTE: APROVAR EXCEÇÕES
+    ══════════════════════════════════ -->
+    <div id="page-manager-excecoes" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-shield-alt"></i> Aprovar Exceções</h2>
+        <span class="page-sub">Solicitações de avaliação antecipada dos supervisores</span>
+      </div>
+      <div id="mgr-excecoes-list"></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         SAMUEL: APROVAR PROMOÇÕES (1ª etapa)
+    ══════════════════════════════════ -->
+    <div id="page-manager-promo-approvals" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-user-check"></i> Aprovação de Promoções</h2>
+        <span class="page-sub">Revise as avaliações dos supervisores e encaminhe ao Diretor Geral</span>
+      </div>
+      <div id="mgr-promo-list"></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         CARLOS: PAINEL DO BOSS
+    ══════════════════════════════════ -->
+    <div id="page-boss-dashboard" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-crown"></i> Painel do Diretor Geral</h2>
+        <span class="page-sub">Visão completa da empresa — <span id="boss-greeting">Carlos</span></span>
+      </div>
+
+      <!-- KPIs -->
+      <div class="boss-kpis-grid" id="boss-kpis"></div>
+
+      <!-- Banner urgente (pendências para Carlos) -->
+      <div id="boss-pending-banner" class="boss-pending-banner hidden"></div>
+
+      <!-- ── Gráficos interativos: Rosca (equipe) ↔ Barras (cargos) ── -->
+      <div class="boss-interactive-charts">
+        <!-- Rosca: Por Equipe -->
+        <div class="boss-chart-card boss-donut-card">
+          <div class="boss-chart-header">
+            <h3><i class="fas fa-users"></i> Por Equipe</h3>
+            <span class="boss-chart-hint"><i class="fas fa-hand-pointer"></i> Clique para filtrar</span>
+          </div>
+          <div class="boss-donut-wrap">
+            <div class="boss-donut-canvas-wrap">
+              <canvas id="chart-boss-teams"></canvas>
+            </div>
+            <div class="boss-team-legend" id="boss-team-legend"></div>
+          </div>
+        </div>
+
+        <!-- Barras: Por Cargo (reativo) -->
+        <div class="boss-chart-card boss-role-card">
+          <div class="boss-chart-header">
+            <h3 id="boss-role-title"><i class="fas fa-briefcase"></i> Funcionários por Cargo</h3>
+            <div id="boss-role-filter-tag"></div>
+          </div>
+          <div style="height:300px;position:relative">
+            <canvas id="chart-boss-roles"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Gráfico de Status Geral ── -->
+      <div class="boss-charts-row" style="margin-top:16px">
+        <div class="boss-chart-card">
+          <h3><i class="fas fa-chart-pie"></i> Status Geral dos Colaboradores</h3>
+          <div style="height:240px;position:relative"><canvas id="chart-boss-status"></canvas></div>
+        </div>
+        <!-- Resumo pipeline de promoções -->
+        <div class="boss-chart-card">
+          <h3><i class="fas fa-stream"></i> Pipeline de Promoções</h3>
+          <div id="boss-pipeline-list" style="padding-top:8px"></div>
+        </div>
+      </div>
+
+      <!-- ── Histórico de Promoções ── -->
+      <h3 class="section-title" style="margin-top:28px">
+        <i class="fas fa-rocket"></i> Histórico de Promoções da Empresa
+      </h3>
+      <div class="promo-history-header" style="margin-bottom:0">
+        <div class="promo-history-title">
+          <i class="fas fa-chart-line" style="font-size:20px"></i>
+          <div>
+            <h3>Visão Geral</h3>
+            <span>Evolução de todos os colaboradores</span>
+          </div>
+        </div>
+        <div class="promo-kpis" id="boss-promo-kpis"></div>
+      </div>
+
+      <!-- ── Gráficos interativos de Histórico: Rosca (supervisores) ↔ Barras (cargos) ── -->
+      <div class="boss-interactive-charts" style="margin-top:16px">
+        <!-- Rosca: Por Supervisor -->
+        <div class="boss-chart-card boss-donut-card">
+          <div class="boss-chart-header">
+            <h3><i class="fas fa-user-tie"></i> Por Supervisor</h3>
+            <span class="boss-chart-hint"><i class="fas fa-hand-pointer"></i> Clique para filtrar</span>
+          </div>
+          <div class="boss-donut-wrap">
+            <div class="boss-donut-canvas-wrap">
+              <canvas id="chart-boss-promo-teams"></canvas>
+            </div>
+            <div class="boss-team-legend" id="boss-promo-team-legend"></div>
+          </div>
+        </div>
+
+        <!-- Barras: Funcionários por Cargo (reativo ao supervisor) -->
+        <div class="boss-chart-card boss-role-card">
+          <div class="boss-chart-header">
+            <h3 id="boss-promo-role-title"><i class="fas fa-id-badge"></i> Funcionários por Cargo</h3>
+            <div id="boss-promo-role-filter-tag"></div>
+          </div>
+          <div style="height:300px;position:relative">
+            <canvas id="chart-boss-promo-roles"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="promo-charts-row" style="margin-top:16px">
+        <div class="promo-chart-box">
+          <h4><i class="fas fa-chart-bar"></i> Para onde foram os Ajudantes?</h4>
+          <p class="promo-chart-sub">Cargos de destino dos promovidos</p>
+          <div id="boss-promo-dest-chart" class="promo-dest-chart"></div>
+        </div>
+        <div class="promo-chart-box">
+          <h4><i class="fas fa-history"></i> Linha do Tempo</h4>
+          <p class="promo-chart-sub">Últimas promoções da empresa</p>
+          <div id="boss-promo-timeline" class="promo-timeline-list"></div>
+        </div>
+      </div>
+      <div class="promo-table-box" style="margin-top:16px">
+        <div class="promo-table-header">
+          <h4><i class="fas fa-list-alt"></i> Todos os Promovidos</h4>
+          <span id="boss-promo-table-count" class="promo-count-badge">0 registros</span>
+        </div>
+        <div id="boss-promo-detail-table"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         CARLOS: APROVAÇÃO FINAL (2ª etapa)
+    ══════════════════════════════════ -->
+    <div id="page-boss-promo-approvals" class="page-section hidden">
+      <div class="page-header">
+        <h2><i class="fas fa-trophy"></i> Aprovação Final de Promoções</h2>
+        <span class="page-sub">Decisão final sobre promoções encaminhadas pelo Gerente Samuel</span>
+      </div>
+      <div id="boss-promo-list"></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         FORMULÁRIO DE AVALIAÇÃO
+    ══════════════════════════════════ -->
+    <div id="page-evaluation-form" class="page-section hidden">
+      <div class="page-header">
+        <button class="btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> Voltar</button>
+        <h2><i class="fas fa-clipboard-check"></i> Avaliação de Polivalência</h2>
+      </div>
+
+      <!-- Employee Header -->
+      <div class="eval-employee-card" id="eval-employee-header"></div>
+
+      <!-- Formulário em seções -->
+      <form id="evaluation-form" onsubmit="submitEvaluation(event)">
+
+        <!-- SEÇÃO 1: COMPETÊNCIAS TÉCNICAS -->
+        <div class="eval-section">
+          <div class="eval-section-header">
+            <span class="eval-section-icon">📋</span>
+            <div>
+              <h3>Competências Técnicas</h3>
+              <p>Avalie o domínio técnico do funcionário</p>
+            </div>
+          </div>
+          <div class="eval-questions" id="section-tecnica"></div>
+        </div>
+
+        <!-- SEÇÃO 2: COMPORTAMENTO -->
+        <div class="eval-section">
+          <div class="eval-section-header">
+            <span class="eval-section-icon">🤝</span>
+            <div>
+              <h3>Comportamento e Atitude</h3>
+              <p>Avalie o comportamento profissional</p>
+            </div>
+          </div>
+          <div class="eval-questions" id="section-comportamento"></div>
+        </div>
+
+        <!-- SEÇÃO 3: SEGURANÇA -->
+        <div class="eval-section">
+          <div class="eval-section-header">
+            <span class="eval-section-icon">🔒</span>
+            <div>
+              <h3>Segurança e Qualidade</h3>
+              <p>Avalie conformidade com normas</p>
+            </div>
+          </div>
+          <div class="eval-questions" id="section-seguranca"></div>
+        </div>
+
+        <!-- SEÇÃO 4: POTENCIAL -->
+        <div class="eval-section">
+          <div class="eval-section-header">
+            <span class="eval-section-icon">📈</span>
+            <div>
+              <h3>Potencial de Crescimento</h3>
+              <p>Avalie o potencial de liderança</p>
+            </div>
+          </div>
+          <div class="eval-questions" id="section-potencial"></div>
+        </div>
+
+        <!-- AVALIAÇÃO GERAL -->
+        <div class="eval-section">
+          <div class="eval-section-header">
+            <span class="eval-section-icon">⭐</span>
+            <div>
+              <h3>Avaliação Geral</h3>
+              <p>Sua avaliação final do funcionário</p>
+            </div>
+          </div>
+          <div class="general-eval">
+            <div class="stars-container">
+              <label>Nota Geral:</label>
+              <div class="stars" id="star-rating">
+                <span class="star" data-val="1" onclick="setStars(1)">★</span>
+                <span class="star" data-val="2" onclick="setStars(2)">★</span>
+                <span class="star" data-val="3" onclick="setStars(3)">★</span>
+                <span class="star" data-val="4" onclick="setStars(4)">★</span>
+                <span class="star" data-val="5" onclick="setStars(5)">★</span>
+              </div>
+              <span id="star-label">Selecione</span>
+            </div>
+
+            <div class="form-group">
+              <label><i class="fas fa-thumbs-up"></i> Pontos Fortes do Funcionário</label>
+              <textarea id="eval-strengths" rows="3" placeholder="Descreva os principais pontos fortes..."></textarea>
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-tools"></i> Pontos a Desenvolver</label>
+              <textarea id="eval-improvements" rows="3" placeholder="O que precisa melhorar..."></textarea>
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-comment"></i> Observações Gerais</label>
+              <textarea id="eval-observations" rows="3" placeholder="Observações adicionais..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESULTADO EM TEMPO REAL -->
+        <div class="eval-result-preview" id="eval-result-preview">
+          <div class="result-progress-bar">
+            <div class="result-bar-fill" id="result-bar-fill"></div>
+          </div>
+          <div class="result-info">
+            <span id="result-percent-text">0% de critérios atendidos</span>
+            <span id="result-badge" class="result-badge"></span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary btn-full btn-submit">
+          <i class="fas fa-paper-plane"></i> Enviar Avaliação
+        </button>
+      </form>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODAIS
+═══════════════════════════════════════════ -->
+
+<!-- Modal: Adicionar/Editar Funcionário -->
+<div id="modal-employee" class="modal-overlay hidden" onclick="closeModalOverlay(event, 'modal-employee')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modal-employee-title">Novo Funcionário</h3>
+      <button class="modal-close" onclick="closeModal('modal-employee')"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- ABAS -->
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tab-cadastro" onclick="switchTab('cadastro')">
+        <i class="fas fa-user-plus"></i> Cadastro
+      </button>
+      <button class="modal-tab" id="tab-promocao" onclick="switchTab('promocao')">
+        <i class="fas fa-arrow-up"></i> Solicitação de Promoção
+      </button>
+    </div>
+
+    <!-- ABA 1: CADASTRO -->
+    <div id="tab-body-cadastro" class="modal-body">
+      <input type="hidden" id="emp-id" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nome Completo *</label>
+          <input type="text" id="emp-name" placeholder="Ex: Wesley Vitor" />
+        </div>
+        <div class="form-group">
+          <label>Setor / Área *</label>
+          <input type="text" id="emp-sector" placeholder="Ex: Produção" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Cargo Atual *</label>
+        <input type="text" id="emp-current-role" placeholder="Ex: Auxiliar de Produção" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Data de Admissão *</label>
+          <input type="date" id="emp-admission" />
+        </div>
+        <div class="form-group">
+          <label>Supervisor Responsável *</label>
+          <select id="emp-supervisor">
+            <option value="sup1@lumini">Daniel</option>
+            <option value="sup2@lumini">Kauê</option>
+            <option value="sup3@lumini">Tony</option>
+            <option value="sup4@lumini">Helcio</option>
+          </select>
+        </div>
+      </div>
+      <div class="info-box">
+        <i class="fas fa-info-circle"></i>
+        O cargo desejado e tempo mínimo podem ser definidos depois, na aba <strong>Solicitação de Promoção</strong>.
+      </div>
+    </div>
+
+    <!-- ABA 2: SOLICITAÇÃO DE PROMOÇÃO -->
+    <div id="tab-body-promocao" class="modal-body hidden">
+      <div class="info-box info-blue">
+        <i class="fas fa-arrow-circle-up"></i>
+        Preencha apenas quando o funcionário solicitar avaliação para um cargo superior.
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Cargo Desejado</label>
+          <input type="text" id="emp-desired-role" placeholder="Ex: Operador" />
+        </div>
+        <div class="form-group">
+          <label>Tempo Mínimo Exigido (meses)</label>
+          <input type="number" id="emp-min-months" placeholder="Ex: 12" min="1" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Observação da Solicitação</label>
+        <textarea id="emp-promo-obs" rows="3" placeholder="Motivo da solicitação, interesse do funcionário..."></textarea>
+      </div>
+      <div id="emp-promo-status-box" class="hidden">
+        <label>Status da Solicitação</label>
+        <div class="promo-status-options">
+          <label class="radio-status">
+            <input type="radio" name="promo-status" value="ready" /> 🟡 Apto para Avaliação
+          </label>
+          <label class="radio-status">
+            <input type="radio" name="promo-status" value="period" checked /> 🔴 Em Período
+          </label>
+          <label class="radio-status">
+            <input type="radio" name="promo-status" value="approved" /> ✅ Aprovado
+          </label>
+          <label class="radio-status">
+            <input type="radio" name="promo-status" value="promoted" /> ⭐ Promovido
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modal-employee')">Cancelar</button>
+      <button class="btn-primary" onclick="saveEmployee()"><i class="fas fa-save"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Solicitar Promoção (a partir do card do funcionário) -->
+<div id="modal-promo-request" class="modal-overlay hidden" onclick="closeModalOverlay(event, 'modal-promo-request')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fas fa-arrow-circle-up"></i> Solicitação de Promoção</h3>
+      <button class="modal-close" onclick="closeModal('modal-promo-request')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="promo-request-emp-header" class="promo-emp-mini"></div>
+      <input type="hidden" id="promo-emp-id" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Cargo Desejado *</label>
+          <select id="promo-desired-role" onchange="onPromoRoleChange(this.value)">
+            <option value="">Selecione um cargo...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tempo Mínimo Exigido
+            <span id="promo-months-badge" class="promo-months-auto-badge hidden">Auto</span>
+          </label>
+          <div class="promo-months-wrap">
+            <input type="number" id="promo-min-months" placeholder="Preenchido automaticamente" min="1" readonly />
+            <span id="promo-months-hint" class="promo-months-hint"></span>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Observação</label>
+        <textarea id="promo-obs" rows="3" placeholder="Motivo da solicitação..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <button class="btn-outline" id="btn-cancelar-promo" onclick="cancelarPromoRequest()" style="color:#DC2626;border-color:#DC2626;display:none">
+        <i class="fas fa-trash-alt"></i> Excluir Solicitação
+      </button>
+      <div style="display:flex;gap:8px;margin-left:auto">
+        <button class="btn-outline" onclick="closeModal('modal-promo-request')">Fechar</button>
+        <button class="btn-primary" onclick="savePromoRequest()"><i class="fas fa-paper-plane"></i> Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Ver Funcionário (Admin) -->
+<div id="modal-employee-view" class="modal-overlay hidden" onclick="closeModalOverlay(event, 'modal-employee-view')">
+  <div class="modal-box modal-large">
+    <div class="modal-header">
+      <h3>Detalhes do Funcionário</h3>
+      <button class="modal-close" onclick="closeModal('modal-employee-view')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="modal-employee-view-body"></div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modal-employee-view')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Cargo / Trilha -->
+<div id="modal-career" class="modal-overlay hidden" onclick="closeModalOverlay(event, 'modal-career')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modal-career-title">Novo Cargo</h3>
+      <button class="modal-close" onclick="closeModal('modal-career')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="career-id" />
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nome do Cargo *</label>
+          <input type="text" id="career-name" placeholder="Ex: Operador" required />
+        </div>
+        <div class="form-group">
+          <label>Nível (ordem) *</label>
+          <input type="number" id="career-level" placeholder="Ex: 2" min="1" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Tempo Mínimo de Experiência (meses) *</label>
+        <input type="number" id="career-months" placeholder="Ex: 12" min="1" required />
+      </div>
+      <div class="form-group">
+        <label>Competências Obrigatórias (uma por linha)</label>
+        <textarea id="career-competencies" rows="5" placeholder="Operar máquina de corte&#10;Ler desenho técnico&#10;..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modal-career')">Cancelar</button>
+      <button class="btn-primary" onclick="saveCareer()"><i class="fas fa-save"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODAL: Permissão de Notificações
+═══════════════════════════════════════════ -->
+<div id="modal-notif-permission" class="modal-overlay hidden">
+  <div class="modal-box notif-permission-box">
+    <div class="notif-perm-icon">🔔</div>
+    <h3>Ativar Notificações</h3>
+    <p>Deseja receber alertas automáticos quando um funcionário atingir o tempo mínimo para avaliação?</p>
+    <div class="notif-perm-preview">
+      <div class="notif-preview-card">
+        <div class="notif-preview-icon">🟡</div>
+        <div class="notif-preview-text">
+          <strong>Lumini – Avaliação Pendente</strong>
+          <span>Wesley Vitor atingiu 3 meses e está apto!</span>
+        </div>
+      </div>
+    </div>
+    <p class="notif-perm-note"><i class="fas fa-info-circle"></i> O site precisa estar aberto para as notificações funcionarem.</p>
+    <div class="modal-footer" style="justify-content:center;gap:12px;flex-wrap:wrap;">
+      <button class="btn-outline" onclick="dismissNotifPermission()"><i class="fas fa-times"></i> Agora não</button>
+      <button class="btn-primary" onclick="requestNotifPermission()"><i class="fas fa-bell"></i> Ativar alertas</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST de notificação in-app -->
+<div id="notif-toast-container"></div>
+
+<!-- Modal: Solicitar Exceção ao Gerente -->
+<div id="modal-excecao" class="modal-overlay hidden" onclick="closeModalOverlay(event,'modal-excecao')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fas fa-paper-plane"></i> Solicitar Exceção ao Gerente</h3>
+      <button class="modal-close" onclick="closeModal('modal-excecao')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="excecao-emp-id" />
+      <div class="excecao-emp-info" id="excecao-emp-info"></div>
+      <div class="form-group" style="margin-top:16px">
+        <label><i class="fas fa-comment-alt"></i> Justificativa <span style="color:var(--red)">*</span></label>
+        <textarea id="excecao-justificativa" rows="4"
+          placeholder="Ex: Funcionário demonstrou desempenho acima do esperado e está pronto para avaliação mesmo sem completar o período mínimo..."></textarea>
+      </div>
+      <div class="excecao-info-box">
+        <i class="fas fa-info-circle"></i>
+        <span>A solicitação será enviada ao <strong>Gerente Samuel</strong> para análise. Você será notificado quando houver uma resposta.</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-outline" onclick="closeModal('modal-excecao')">Cancelar</button>
+      <button class="btn-primary" onclick="enviarSolicitacaoExcecao()">
+        <i class="fas fa-paper-plane"></i> Enviar Solicitação
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirmação Avaliação Enviada -->
+<div id="modal-eval-success" class="modal-overlay hidden">
+  <div class="modal-box modal-success">
+    <div class="success-animation">
+      <div class="success-circle"><i class="fas fa-check"></i></div>
+    </div>
+    <h3 id="success-title">Avaliação Enviada!</h3>
+    <p id="success-message">A avaliação foi registrada com sucesso no sistema.</p>
+    <div id="success-badge-container"></div>
+    <button class="btn-primary btn-full mt-20" onclick="closeEvalSuccess()">
+      <i class="fas fa-arrow-left"></i> Voltar ao Painel
+    </button>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<!-- Firebase: carregado como módulo ES após os outros scripts síncronos -->
+<script type="module" src="js/firebase-db.js"></script>
+</body>
+</html>
